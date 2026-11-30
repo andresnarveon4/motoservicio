@@ -1,16 +1,5 @@
--- Ejecutar con psql: psql -U usuario -f motoservicio.sql
--- La creacion de la base y \connect requieren psql (no pgAdmin Query Tool).
-SELECT 'CREATE DATABASE motoservicio'
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM pg_database
-    WHERE datname = 'motoservicio'
-)
-\gexec
 
-\connect motoservicio
-
-CREATE TABLE IF NOT EXISTS repartidores (
+ CREATE TABLE IF NOT EXISTS repartidores (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre varchar(100) NOT NULL,
     apellido_paterno varchar(100) NOT NULL,
@@ -22,10 +11,12 @@ CREATE TABLE IF NOT EXISTS repartidores (
     contrasena_hash text NOT NULL
 );
 
+
 CREATE TABLE IF NOT EXISTS categorias (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre varchar(100) NOT NULL UNIQUE
 );
+
 
 CREATE TABLE IF NOT EXISTS clientes (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -37,12 +28,14 @@ CREATE TABLE IF NOT EXISTS clientes (
     correo varchar(254) UNIQUE
 );
 
+
 CREATE TABLE IF NOT EXISTS estados (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nombre varchar(100) NOT NULL UNIQUE,
     descripcion text,
     color varchar(30)
 );
+
 
 CREATE TABLE IF NOT EXISTS pedidos (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
