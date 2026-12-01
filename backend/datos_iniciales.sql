@@ -129,3 +129,48 @@ SELECT
 FROM generate_series(1, 200) AS gs;
 
 COMMIT;
+
+
+ALTER TABLE pedidos
+
+ADD COLUMN IF NOT EXISTS referencia text,
+
+ADD COLUMN IF NOT EXISTS foto text;
+
+
+
+WITH partes AS (
+    SELECT
+        ARRAY[
+            'Casa de dos pisos', 'Casa de un piso', 'Departamento', 'Local comercial',
+            'Casa esquina', 'Privada residencial', 'Oficina', 'Bodega',
+            'Condominio', 'Casa con cochera techada'
+        ] AS inmuebles,
+        ARRAY[
+            'color blanco', 'color beige', 'color gris claro', 'color azul cielo',
+            'color amarillo pastel', 'color terracota', 'color verde menta', 'color crema',
+            'con fachada de ladrillo', 'color arena'
+        ] AS colores,
+        ARRAY[
+            'con portón negro', 'con reja blanca', 'con puerta de madera café',
+            'con cortina metálica gris', 'con barandal de herrería', 'con toldo azul',
+            'con jardín al frente', 'con escaleras exteriores', 'con buzón rojo',
+            'con barda de piedra'
+        ] AS detalles,
+        ARRAY[
+            'frente al parque', 'a media cuadra del OXXO', 'junto a la tienda de abarrotes',
+            'entre farmacia y panadería', 'frente a la escuela primaria', 'cerca de la glorieta',
+            'a un costado de la lavandería', 'frente a la cancha deportiva',
+            'esquina con avenida principal', 'junto a la papelería'
+        ] AS ubicaciones
+)
+UPDATE pedidos p
+SET referencia = (
+    SELECT
+        inmuebles[1 + ((p.id * 3) % array_length(inmuebles, 1))] || ' ' ||
+        colores[1 + ((p.id * 7) % array_length(colores, 1))] || ' ' ||
+        detalles[1 + ((p.id * 11) % array_length(detalles, 1))] || ', ' ||
+        ubicaciones[1 + ((p.id * 13) % array_length(ubicaciones, 1))]
+    FROM partes
+)
+WHERE p.id BETWEEN 1 AND 200;
