@@ -128,9 +128,6 @@ SELECT
     ROUND((1.2 + random() * 13.3)::numeric, 2)
 FROM generate_series(1, 200) AS gs;
 
-COMMIT;
-
-
 ALTER TABLE pedidos
 
 ADD COLUMN IF NOT EXISTS referencia text,
@@ -174,3 +171,5 @@ SET referencia = (
     FROM partes
 )
 WHERE p.id BETWEEN 1 AND 200;
+
+COMMIT;
