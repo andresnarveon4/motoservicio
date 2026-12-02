@@ -2,6 +2,7 @@
 
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useEffect, useRef, useState } from "react";
+import { useUbicaciones } from "../../Hooks/useUbicaciones";
 
 const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 if (apiKey) {
@@ -19,8 +20,94 @@ function Map() {
   // };
 
   const mapElement = useRef<HTMLDivElement>(null);
+
+  const [displayNameOrigen, setDisplayNameOrigen] = useState<string>("");
+  const [displayNameDestino, setDisplayNameDestino] = useState<string>("");
+  const [mapa, setMapa] = useState<google.maps.Map | null>(null);
+  const marcadorConstructor = useRef<
+    typeof google.maps.marker.AdvancedMarkerElement | null
+  >(null);
+  const marcadorOrigen =
+    useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
+  const marcadorDestino =
+    useRef<google.maps.marker.AdvancedMarkerElement | null>(null);
+  const { origen, destino } = useUbicaciones();
+
   const [isLoading, setISLoading] = useState<boolean>(Boolean(apiKey));
   const [loadError, setLoadError] = useState<string>("");
+
+  useEffect(() => {
+    const Marcador = marcadorConstructor.current;
+    if (!mapa || !Marcador) return;
+
+    const actualizarMarcador = (
+      marcadorRef: React.MutableRefObject<google.maps.marker.AdvancedMarkerElement | null>,
+      ubicacion:
+        | {
+            latitude: number;
+            longitude: number;
+          }
+        | null
+        | undefined,
+      direccion: string,
+      nombre: string | null | undefined,
+      setDisplayName: React.Dispatch<React.SetStateAction<string>>,
+    ): google.maps.LatLngLiteral | null => {
+      if (!ubicacion) {
+        if (marcadorRef.current) {
+          marcadorRef.current.map = null;
+          marcadorRef.current = null;
+        }
+        setDisplayName("");
+        return null;
+      }
+
+      const position: google.maps.LatLngLiteral = {
+        lat: ubicacion.latitude,
+        lng: ubicacion.longitude,
+      };
+
+      if (marcadorRef.current) {
+        marcadorRef.current.position = position;
+        marcadorRef.current.title = direccion;
+      } else {
+        marcadorRef.current = new Marcador({
+          map: mapa,
+          position,
+          title: direccion,
+        });
+        setDisplayName(nombre ?? direccion);
+      }
+      return position;
+    };
+
+    const positionOrigen = actualizarMarcador(
+      marcadorOrigen,
+      origen?.ubicacion,
+      origen?.direccion ?? "",
+      origen?.nombre,
+      setDisplayNameOrigen,
+    );
+
+    const positionDestino = actualizarMarcador(
+      marcadorDestino,
+      destino?.ubicacion,
+      destino?.direccion ?? "",
+      destino?.nombre,
+      setDisplayNameDestino,
+    );
+
+    if (positionOrigen && positionDestino) {
+      const bounds = new google.maps.LatLngBounds();
+      bounds.extend(positionOrigen);
+      bounds.extend(positionDestino);
+      mapa.fitBounds(bounds);
+    } else if (positionOrigen) {
+      mapa.panTo(positionOrigen);
+    } else if (positionDestino) {
+      mapa.panTo(positionDestino);
+    }
+  }, [mapa, origen, destino]);
 
   useEffect(() => {
     if (!apiKey || !mapElement.current) {
@@ -72,6 +159,8 @@ function Map() {
           streetViewControl: true, //muñequito para caminar en la calle
           fullscreenControl: true, //boton para hacer full el mapa
         });
+        setMapa(map);
+        marcadorConstructor.current = AdvancedMarkerElement;
 
         if (currentPosition) {
           const locationDot = document.createElement("div");
