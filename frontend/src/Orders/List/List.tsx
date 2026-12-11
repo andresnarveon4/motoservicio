@@ -16,16 +16,17 @@ function List() {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="text-sm font-bold text-on-surface">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <h2 className="shrink-0 text-sm font-bold text-on-surface">
           Pedidos Registrados
         </h2>
 
         <select
           value={estatus}
           onChange={(t) => setEstatus(t.target.value)}
-          className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface text-sm text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-all"
-          id="productType"
+          className="w-40 h-9 px-3 rounded-lg border border-border-subtle bg-surface text-sm text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-all"
+          id="statusFilter"
+          aria-label="Filtrar por estatus"
         >
           <option value="">Todos</option>
           {listEstatus.map((x) => (

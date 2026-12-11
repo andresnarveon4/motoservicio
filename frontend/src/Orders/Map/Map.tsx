@@ -187,7 +187,15 @@ function Map() {
         }
 
         lineasRuta.current = ruta.createPolylines();
-        lineasRuta.current.forEach((linea) => linea.setMap(mapa));
+        lineasRuta.current.forEach((linea) => {
+          // Naranja de la app (primary en index.html)
+          linea.setOptions({
+            strokeColor: "#ea580c",
+            strokeOpacity: 0.9,
+            strokeWeight: 5,
+          });
+          linea.setMap(mapa);
+        });
         if (ruta.viewport) {
           mapa.fitBounds(ruta.viewport);
         }
@@ -369,26 +377,30 @@ function Map() {
       </div>
       {/* footer */}
       {displayNameOrigen && displayNameDestino && (
-        <div className="px-5 py-3 bg-surface-container-low/50 flex items-center justify-between text-xs text-secondary border-t border-border-subtle/60">
-          {displayNameOrigen && (
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              <span className="text-on-surface font-medium">
-                Origen: {displayNameOrigen}
-              </span>
-            </div>
-          )}
+        // 3 columnas: las de los lados miden lo mismo, así el punto queda centrado
+        // aunque un nombre sea más largo; los nombres largos se recortan con "…".
+        <div className="px-5 py-3 bg-surface-container-low/50 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-xs text-secondary border-t border-border-subtle/60">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="w-2 h-2 shrink-0 rounded-full bg-blue-600"></span>
+            <span
+              className="truncate text-on-surface font-medium"
+              title={displayNameOrigen}
+            >
+              Origen: {displayNameOrigen}
+            </span>
+          </div>
 
           <span className="text-slate-300">•</span>
 
-          {displayNameDestino && (
-            <div className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-orange-600"></span>
-              <span className="text-on-surface font-medium">
-                Destino: {displayNameDestino}
-              </span>
-            </div>
-          )}
+          <div className="flex min-w-0 items-center justify-end gap-1.5">
+            <span className="w-2 h-2 shrink-0 rounded-full bg-orange-600"></span>
+            <span
+              className="truncate text-on-surface font-medium"
+              title={displayNameDestino}
+            >
+              Destino: {displayNameDestino}
+            </span>
+          </div>
         </div>
       )}
     </section>
