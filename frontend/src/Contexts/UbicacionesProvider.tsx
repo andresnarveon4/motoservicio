@@ -1,4 +1,4 @@
-import React, { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   UbicacionesContext,
   type SolicitudRuta,

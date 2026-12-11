@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useUbicaciones } from "../Hooks/useUbicaciones";
 import { importLibrary } from "@googlemaps/js-api-loader";
 

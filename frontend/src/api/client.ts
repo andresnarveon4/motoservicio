@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL;
+// Si no hay VITE_API_URL en .env.local, usa el backend local.
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
 export async function request<T>(
   path: string,
