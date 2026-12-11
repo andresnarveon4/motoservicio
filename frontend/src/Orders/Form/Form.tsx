@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { getCustomers } from "../../api/customers";
 import { useApi } from "../../Hooks/useApi";
 import { getCategories } from "../../api/categories";
+import { AddressInput } from "../../Components/AddressInput";
+import { useUbicaciones } from "../../Hooks/useUbicaciones";
 
 function Form() {
   const clientes = useApi(getCustomers, []);
@@ -11,6 +13,14 @@ function Form() {
 
   const [clienteId, setClienteId] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
+  const { origen, destino, solicitarRuta } = useUbicaciones();
+  const puedeTrazarRuta = Boolean(origen && destino);
+  const formularioValido =
+    clienteId !== "" &&
+    categoriaId !== "" &&
+    referencia !== "" &&
+    precio !== "" &&
+    puedeTrazarRuta;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -20,6 +30,8 @@ function Form() {
     console.log("La referencia de su casa es:", referencia);
     console.log("Se le va a cobrar: ", precio);
   };
+
+
 
   return (
     <section className="bg-surface-container-lowest rounded-2xl p-5 border border-border-subtle shadow-sm flex flex-col gap-4">
@@ -104,15 +116,29 @@ function Form() {
             ))}
           </select>
         </div>
-        {/* Referencia del Destino / Dirección */}
+        {/*Dirección Origen*/}
+        <AddressInput
+          label="Dirección de origen"
+          id="dirOrigen"
+          placeholder="Ej. Calle Reforma #123"
+          isOrigin={true}
+        />
+        {/*Dirección Destino*/}
+        <AddressInput
+          label="Dirección de destino"
+          id="dirDestino"
+          placeholder="Ej. Av. Calle Maxuxac #123"
+          isOrigin={false}
+        />
+        {/*Referencia*/}
         <div className="flex flex-col gap-1">
           <label className="text-xs font-semibold text-secondary">
-            Referencia del Destino / Dirección
+            Referencia
           </label>
           <input
             className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface text-sm text-on-surface placeholder:text-secondary/50 focus:outline-none focus:border-primary focus:bg-white transition-all"
-            id="destAddress"
-            placeholder="Ej. Av. Las Camelias #420"
+            id="referencia"
+            placeholder="Ej. casa amarilla junto al oxxo"
             required
             type="text"
             value={referencia}
@@ -141,16 +167,28 @@ function Form() {
             />
           </div>
         </div>
-        {/* Botón Directo y Sobrio */}
-        <button
-          className="mt-1.5 w-full h-12 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all shadow-sm"
-          type="submit"
-        >
-          <span className="material-symbols-outlined text-[18px]">
-            navigation
-          </span>
-          <span>Guardar Pedido / Trazar Ruta</span>
-        </button>
+        <div className="mt-1.5 flex gap-3">
+          <button
+            className="flex-1 h-12 bg-primary hover:bg-primary-dark disabled:bg-gray-400 disabled:text-gray-100 disabled:hover:bg-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:active:scale-100 transition-all shadow-sm disabled:shadow-none"
+            type="submit"
+            disabled={!formularioValido}
+          >
+            <span className="material-symbols-outlined text-[18px]">save</span>
+            <span>Guardar Pedido</span>
+          </button>
+
+          <button
+            className="flex-1 h-12 bg-primary hover:bg-primary-dark disabled:bg-gray-400 disabled:text-gray-100 disabled:hover:bg-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:active:scale-100 transition-all shadow-sm disabled:shadow-none"
+            type="button"
+            disabled={!puedeTrazarRuta}
+            onClick={solicitarRuta}
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              navigation
+            </span>
+            <span>Trazar Ruta</span>
+          </button>
+        </div>
       </form>
     </section>
   );

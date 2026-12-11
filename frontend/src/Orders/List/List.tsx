@@ -16,16 +16,17 @@ function List() {
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between px-1">
-        <h2 className="text-sm font-bold text-on-surface">
+      <div className="flex items-center justify-between gap-3 px-1">
+        <h2 className="shrink-0 text-sm font-bold text-on-surface">
           Pedidos Registrados
         </h2>
 
         <select
           value={estatus}
           onChange={(t) => setEstatus(t.target.value)}
-          className="w-full h-11 px-3.5 rounded-xl border border-border-subtle bg-surface text-sm text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-all"
-          id="productType"
+          className="w-40 h-9 px-3 rounded-lg border border-border-subtle bg-surface text-sm text-on-surface focus:outline-none focus:border-primary focus:bg-white transition-all"
+          id="statusFilter"
+          aria-label="Filtrar por estatus"
         >
           <option value="">Todos</option>
           {listEstatus.map((x) => (
@@ -47,24 +48,51 @@ function List() {
         <div className="flex flex-col gap-2.5" id="orderList">
           {filteredOrders.map((item) => (
             <article
-              className="bg-surface-container-lowest rounded-xl p-4 border border-border-subtle shadow-sm flex flex-col gap-2"
+              className="bg-surface-container-lowest rounded-xl p-4 border border-border-subtle shadow-sm flex flex-col gap-2.5"
               key={item.id}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-on-surface">
-                  {item.cliente}
+              {/* Cliente */}
+              <h3 className="text-sm font-bold text-on-surface truncate">
+                {item.cliente}
+              </h3>
+
+              {/* Dirección y referencia */}
+              <div className="flex flex-col gap-1.5 text-xs text-secondary">
+                <p className="flex items-start gap-1.5">
+                  <span className="material-symbols-outlined text-[16px] leading-4 shrink-0">
+                    location_on
+                  </span>
+                  <span className="text-on-surface">
+                    {item.direccion_destino}
+                  </span>
+                </p>
+                {item.descripcion && (
+                  <p className="flex items-start gap-1.5">
+                    <span className="material-symbols-outlined text-[16px] leading-4 shrink-0">
+                      info
+                    </span>
+                    <span className="line-clamp-2">{item.descripcion}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Estatus y precio */}
+              <div className="flex items-center justify-between pt-2.5 border-t border-border-subtle/70">
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-on-surface"
+                  // Fondo suave con el color del estatus (hex + 20% de opacidad)
+                  style={{ backgroundColor: `${item.estado_color}33` }}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: item.estado_color }}
+                  ></span>
+                  {item.estado}
                 </span>
-                <span className="text-sm font-bold text-primary">
+                <span className="text-base font-bold text-primary">
                   ${item.precio}
                 </span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-secondary">
-                <span className="px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-medium">
-                  {item.categoria}
-                </span>
-                <span className="truncate">{item.direccion_destino} #420</span>
-              </div>
-              {item.descripcion}
             </article>
           ))}
         </div>

@@ -1,3 +1,6 @@
+-- Esquema de la base motoservicio (PostgreSQL).
+-- Oculta avisos informativos (por ejemplo, "la columna ya existe").
+SET client_min_messages TO WARNING;
 
  CREATE TABLE IF NOT EXISTS repartidores (
     id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -53,5 +56,12 @@ CREATE TABLE IF NOT EXISTS pedidos (
     direccion_origen text,
     direccion_destino text,
     origen_lat numeric(9, 6) CHECK (origen_lat BETWEEN -90 AND 90),
-    origen_lng numeric(9, 6) CHECK (origen_lng BETWEEN -180 AND 180)
+    origen_lng numeric(9, 6) CHECK (origen_lng BETWEEN -180 AND 180),
+    referencia text,
+    foto text
 );
+
+-- Para bases creadas antes de agregar referencia y foto.
+ALTER TABLE pedidos
+    ADD COLUMN IF NOT EXISTS referencia text,
+    ADD COLUMN IF NOT EXISTS foto text;

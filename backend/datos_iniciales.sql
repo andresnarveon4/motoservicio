@@ -1,9 +1,9 @@
 
 
- -- Script de población para PostgreSQL (compatible con GENERATED ALWAYS AS IDENTITY)
--- Nota: Asegúrate de que la tabla "estados" ya tenga registros previos.
--- Este script asume que los IDs de "estados" comienzan en 1 (ej. 1, 2, 3, 4).
--- Si tus IDs de estados son distintos, ajusta el subselect en la inserción de pedidos.
+-- Datos iniciales para PostgreSQL.
+-- Ejecutar DESPUÉS de motoservicio.sql (que crea las tablas).
+-- Se puede volver a ejecutar sin duplicar datos: los pedidos solo se
+-- insertan si la tabla está vacía.
 BEGIN;
 
 -- 1. Insertar Estados exactos
@@ -11,7 +11,7 @@ INSERT INTO estados (nombre, descripcion, color)
 VALUES
     ('Pendiente', 'Pedido recibido y pendiente de entrega', '#F59E0B'),
     ('En Camino', 'Pedido en ruta al destino', '#3B82F6'),
-    ('Entrego', 'Pedido entregado', '#22C55E'),
+    ('Entregado', 'Pedido entregado', '#22C55E'),
     ('Cancelado', 'Pedido cancelado', '#c52222')
 ON CONFLICT (nombre) DO NOTHING;
 
@@ -89,7 +89,7 @@ SELECT
         CASE
             WHEN gs <= 15 THEN 'Pendiente'
             WHEN gs <= 25 THEN 'En Camino'
-            WHEN gs <= 180 THEN 'Entrego'
+            WHEN gs <= 180 THEN 'Entregado'
             ELSE 'Cancelado'
         END
     LIMIT 1),
@@ -126,6 +126,44 @@ SELECT
     END,
     (8 + floor(random() * 38))::int,
     ROUND((1.2 + random() * 13.3)::numeric, 2)
-FROM generate_series(1, 200) AS gs;
+FROM generate_series(1, 200) AS gs
+WHERE NOT EXISTS (SELECT 1 FROM pedidos);
+
+-- 6. Referencias de ejemplo para los pedidos que no tienen
+WITH partes AS (
+    SELECT
+        ARRAY[
+            'Casa de dos pisos', 'Casa de un piso', 'Departamento', 'Local comercial',
+            'Casa esquina', 'Privada residencial', 'Oficina', 'Bodega',
+            'Condominio', 'Casa con cochera techada'
+        ] AS inmuebles,
+        ARRAY[
+            'color blanco', 'color beige', 'color gris claro', 'color azul cielo',
+            'color amarillo pastel', 'color terracota', 'color verde menta', 'color crema',
+            'con fachada de ladrillo', 'color arena'
+        ] AS colores,
+        ARRAY[
+            'con portón negro', 'con reja blanca', 'con puerta de madera café',
+            'con cortina metálica gris', 'con barandal de herrería', 'con toldo azul',
+            'con jardín al frente', 'con escaleras exteriores', 'con buzón rojo',
+            'con barda de piedra'
+        ] AS detalles,
+        ARRAY[
+            'frente al parque', 'a media cuadra del OXXO', 'junto a la tienda de abarrotes',
+            'entre farmacia y panadería', 'frente a la escuela primaria', 'cerca de la glorieta',
+            'a un costado de la lavandería', 'frente a la cancha deportiva',
+            'esquina con avenida principal', 'junto a la papelería'
+        ] AS ubicaciones
+)
+UPDATE pedidos p
+SET referencia = (
+    SELECT
+        inmuebles[1 + ((p.id * 3) % array_length(inmuebles, 1))] || ' ' ||
+        colores[1 + ((p.id * 7) % array_length(colores, 1))] || ' ' ||
+        detalles[1 + ((p.id * 11) % array_length(detalles, 1))] || ', ' ||
+        ubicaciones[1 + ((p.id * 13) % array_length(ubicaciones, 1))]
+    FROM partes
+)
+WHERE p.referencia IS NULL;
 
 COMMIT;
