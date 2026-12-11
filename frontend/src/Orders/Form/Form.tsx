@@ -4,6 +4,7 @@ import { useApi } from "../../Hooks/useApi";
 import { getCategories } from "../../api/categories";
 import { AddressInput } from "../../Components/AddressInput";
 import { useUbicaciones } from "../../Hooks/useUbicaciones";
+import Modal from "../../Components/Modal";
 
 function Form() {
   const clientes = useApi(getCustomers, []);
@@ -13,6 +14,7 @@ function Form() {
 
   const [clienteId, setClienteId] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
+  const [modalClienteAbierto, setModalClienteAbierto] = useState(false);
   const { origen, destino, solicitarRuta } = useUbicaciones();
   const puedeTrazarRuta = Boolean(origen && destino);
   const formularioValido =
@@ -85,6 +87,7 @@ function Form() {
             </select>
             <button
               type="button"
+              onClick={() => setModalClienteAbierto(true)}
               className="shrink-0 h-11 px-3 rounded-xl border border-primary text-primary text-sm font-semibold flex items-center gap-1 hover:bg-primary hover:text-white transition-all"
             >
               <span className="material-symbols-outlined text-[18px]">
@@ -190,6 +193,12 @@ function Form() {
           </button>
         </div>
       </form>
+
+      <Modal
+        abierto={modalClienteAbierto}
+        titulo="Nuevo Cliente"
+        onCerrar={() => setModalClienteAbierto(false)}
+      />
     </section>
   );
 }

@@ -19,6 +19,7 @@ export type NewOrder = OrderReferences & {
   destino_lng?: string;
   distancia_km?: string;
   duracion_min?: string;
+  referencia?: string;
 };
 // estructura que Backend regresa al Frontend
 export type Order = OrderReferences & {
@@ -39,6 +40,7 @@ export type Order = OrderReferences & {
   duracion_min: string | null;
   precio: string;
   creado_en: string;
+  referencia: string | null;
 };
 
 export const getOrders = () => request<Order[]>("/api/pedidos");
