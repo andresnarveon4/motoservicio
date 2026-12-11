@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useApi } from "../../Hooks/useApi";
 import { getOrders } from "../../api/orders";
 import Loading from "../../Components/Loading";
+import { Link } from "react-router";
 
 function List() {
   const { data: orders, error, loading } = useApi(getOrders, []);
@@ -9,7 +10,9 @@ function List() {
   // Estatus únicos en el orden de la tabla estados (Pendiente, En Camino, ...).
   const listEstatus: string[] = [
     ...new Set(
-      [...orders].sort((a, b) => a.estado_id - b.estado_id).map((x) => x.estado),
+      [...orders]
+        .sort((a, b) => a.estado_id - b.estado_id)
+        .map((x) => x.estado),
     ),
   ];
 
@@ -54,53 +57,56 @@ function List() {
       ) : (
         <div className="flex flex-col gap-2.5" id="orderList">
           {filteredOrders.map((item) => (
-            <article
-              className="bg-surface-container-lowest rounded-xl p-4 border border-border-subtle shadow-sm flex flex-col gap-2.5"
+            <Link
+              to={`/pedidos/${item.id}`}
               key={item.id}
+              className="block rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              {/* Cliente */}
-              <h3 className="text-sm font-bold text-on-surface truncate">
-                {item.cliente}
-              </h3>
+              <article className="bg-surface-container-lowest rounded-xl p-4 border border-border-subtle shadow-sm flex flex-col gap-2.5 hover:border-primary/40 hover:shadow-md transition-all">
+                {/* Cliente */}
+                <h3 className="text-sm font-bold text-on-surface truncate">
+                  {item.cliente}
+                </h3>
 
-              {/* Dirección y referencia */}
-              <div className="flex flex-col gap-1.5 text-xs text-secondary">
-                <p className="flex items-start gap-1.5">
-                  <span className="material-symbols-outlined text-[16px] leading-4 shrink-0">
-                    location_on
-                  </span>
-                  <span className="text-on-surface">
-                    {item.direccion_destino}
-                  </span>
-                </p>
-                {item.descripcion && (
+                {/* Dirección y referencia */}
+                <div className="flex flex-col gap-1.5 text-xs text-secondary">
                   <p className="flex items-start gap-1.5">
                     <span className="material-symbols-outlined text-[16px] leading-4 shrink-0">
-                      info
+                      location_on
                     </span>
-                    <span className="line-clamp-2">{item.descripcion}</span>
+                    <span className="text-on-surface">
+                      {item.direccion_destino}
+                    </span>
                   </p>
-                )}
-              </div>
+                  {item.descripcion && (
+                    <p className="flex items-start gap-1.5">
+                      <span className="material-symbols-outlined text-[16px] leading-4 shrink-0">
+                        info
+                      </span>
+                      <span className="line-clamp-2">{item.descripcion}</span>
+                    </p>
+                  )}
+                </div>
 
-              {/* Estatus y precio */}
-              <div className="flex items-center justify-between pt-2.5 border-t border-border-subtle/70">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-on-surface"
-                  // Fondo suave con el color del estatus (hex + 20% de opacidad)
-                  style={{ backgroundColor: `${item.estado_color}33` }}
-                >
+                {/* Estatus y precio */}
+                <div className="flex items-center justify-between pt-2.5 border-t border-border-subtle/70">
                   <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: item.estado_color }}
-                  ></span>
-                  {item.estado}
-                </span>
-                <span className="text-base font-bold text-primary">
-                  ${item.precio}
-                </span>
-              </div>
-            </article>
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-on-surface"
+                    // Fondo suave con el color del estatus (hex + 20% de opacidad)
+                    style={{ backgroundColor: `${item.estado_color}33` }}
+                  >
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: item.estado_color }}
+                    ></span>
+                    {item.estado}
+                  </span>
+                  <span className="text-base font-bold text-primary">
+                    ${item.precio}
+                  </span>
+                </div>
+              </article>
+            </Link>
           ))}
         </div>
       )}
