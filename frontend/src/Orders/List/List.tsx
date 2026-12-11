@@ -6,13 +6,20 @@ import Loading from "../../Components/Loading";
 function List() {
   const { data: orders, error, loading } = useApi(getOrders, []);
 
-  const listEstatus: string[] = [...new Set(orders.map((x) => x.estado))];
+  // Estatus únicos en el orden de la tabla estados (Pendiente, En Camino, ...).
+  const listEstatus: string[] = [
+    ...new Set(
+      [...orders].sort((a, b) => a.estado_id - b.estado_id).map((x) => x.estado),
+    ),
+  ];
 
   const [estatus, setEstatus] = useState("");
 
-  const filteredOrders = estatus
-    ? orders.filter((order) => order.estado == estatus)
-    : orders;
+  const filteredOrders = (
+    estatus ? orders.filter((order) => order.estado == estatus) : [...orders]
+  )
+    // Primero por estatus (Pendiente, En Camino, ...) y luego el más nuevo.
+    .sort((a, b) => a.estado_id - b.estado_id || b.id - a.id);
 
   return (
     <section className="flex flex-col gap-3">
