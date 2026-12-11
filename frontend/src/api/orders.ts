@@ -19,6 +19,7 @@ export type NewOrder = OrderReferences & {
   destino_lng?: string;
   distancia_km?: string;
   duracion_min?: string;
+  referencia?: string;
 };
 // estructura que Backend regresa al Frontend
 export type Order = OrderReferences & {

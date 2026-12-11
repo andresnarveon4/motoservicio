@@ -121,6 +121,7 @@ app.post("/api/pedidos", async (req, res) => {
     duracion_min,
     distancia_km,
     precio,
+    referencia,
   } = req.body;
 
   // console.log("Datos recibidos:", req.body); // Agrega este log para depuración
@@ -153,9 +154,9 @@ app.post("/api/pedidos", async (req, res) => {
 
     const result = await pool.query(
       `INSERT INTO pedidos 
-        (cliente_id, categoria_id, repartidor_id, estado_id, descripcion, direccion_origen, origen_lat, origen_lng, direccion_destino, destino_lat, destino_lng, duracion_min, distancia_km, precio)
+        (cliente_id, categoria_id, repartidor_id, estado_id, descripcion, direccion_origen, origen_lat, origen_lng, direccion_destino, destino_lat, destino_lng, duracion_min, distancia_km, precio, referencia)
       VALUES 
-        ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+        ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
         RETURNING *`,
       [
         cliente_id,
@@ -172,6 +173,7 @@ app.post("/api/pedidos", async (req, res) => {
         duracion_min,
         distancia_km,
         precio,
+        referencia,
       ],
     );
     res.status(201).json(result.rows[0]);
