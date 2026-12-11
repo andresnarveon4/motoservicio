@@ -40,6 +40,7 @@ export type Order = OrderReferences & {
   duracion_min: string | null;
   precio: string;
   creado_en: string;
+  referencia: string | null;
 };
 
 export const getOrders = () => request<Order[]>("/api/pedidos");
