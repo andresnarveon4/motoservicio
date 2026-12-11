@@ -15,6 +15,12 @@ function Form() {
   const [categoriaId, setCategoriaId] = useState("");
   const { origen, destino, solicitarRuta } = useUbicaciones();
   const puedeTrazarRuta = Boolean(origen && destino);
+  const formularioValido =
+    clienteId !== "" &&
+    categoriaId !== "" &&
+    referencia !== "" &&
+    precio !== "" &&
+    puedeTrazarRuta;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -161,26 +167,28 @@ function Form() {
             />
           </div>
         </div>
-        {/* Botón Directo y Sobrio */}
-        <button
-          className="mt-1.5 w-full h-12 bg-primary hover:bg-primary-dark text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all shadow-sm"
-          type="submit"
-        >
-          <span className="material-symbols-outlined text-[18px]">save</span>
-          <span>Guardar Pedido</span>
-        </button>
+        <div className="mt-1.5 flex gap-3">
+          <button
+            className="flex-1 h-12 bg-primary hover:bg-primary-dark disabled:bg-gray-400 disabled:text-gray-100 disabled:hover:bg-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:active:scale-100 transition-all shadow-sm disabled:shadow-none"
+            type="submit"
+            disabled={!formularioValido}
+          >
+            <span className="material-symbols-outlined text-[18px]">save</span>
+            <span>Guardar Pedido</span>
+          </button>
 
-        <button
-          className="mt-1.5 w-full h-12 bg-primary hover:bg-primary-dark disabled:bg-gray-400 disabled:text-gray-100 disabled:hover:bg-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:active:scale-100 transition-all shadow-sm disabled:shadow-none"
-          type="button"
-          disabled={!puedeTrazarRuta}
-          onClick={solicitarRuta}
-        >
-          <span className="material-symbols-outlined text-[18px]">
-            navigation
-          </span>
-          <span>Trazar Ruta</span>
-        </button>
+          <button
+            className="flex-1 h-12 bg-primary hover:bg-primary-dark disabled:bg-gray-400 disabled:text-gray-100 disabled:hover:bg-gray-400 disabled:cursor-not-allowed text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:active:scale-100 transition-all shadow-sm disabled:shadow-none"
+            type="button"
+            disabled={!puedeTrazarRuta}
+            onClick={solicitarRuta}
+          >
+            <span className="material-symbols-outlined text-[18px]">
+              navigation
+            </span>
+            <span>Trazar Ruta</span>
+          </button>
+        </div>
       </form>
     </section>
   );
